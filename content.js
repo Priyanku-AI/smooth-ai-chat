@@ -1,18 +1,16 @@
 const MESSAGES_TO_KEEP = 10;
 
+let userRequestedFull = false;
+
 function trimMessages() {
+  if (userRequestedFull) return;        // user clicked button, respect that
   if (document.getElementById('llm-load-more')) return;
-
+  
   const messages = document.querySelectorAll('section[data-testid^="conversation-turn"]');
-
   if (messages.length <= MESSAGES_TO_KEEP) return;
 
   const messagesToHide = Array.from(messages).slice(0, messages.length - MESSAGES_TO_KEEP);
-
-  messagesToHide.forEach(msg => {
-    msg.style.display = 'none';
-  });
-
+  messagesToHide.forEach(msg => msg.style.display = 'none');
   addLoadMoreButton(messagesToHide);
 }
 
@@ -33,6 +31,7 @@ function addLoadMoreButton(hiddenMessages) {
   `;
 
   button.addEventListener('click', () => {
+    userRequestedFull = true;
     console.log("Load more clicked");
     hiddenMessages.forEach(msg => {
       msg.style.display = '';
