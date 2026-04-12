@@ -6,6 +6,8 @@ function trimMessages() {
   if (userRequestedFull) return;        // user clicked button, respect that
   if (document.getElementById('llm-load-more')) return;
   
+  console.log("button not in DOM, trimming messages");
+
   const messages = document.querySelectorAll('section[data-testid^="conversation-turn"]');
   if (messages.length <= MESSAGES_TO_KEEP) return;
 
@@ -43,8 +45,24 @@ function addLoadMoreButton(hiddenMessages) {
   firstVisibleMessage.parentNode.insertBefore(button, firstVisibleMessage);
 }
 
+let currentURL = location.href; // Store the current URL
+function resetState() {
+  userRequestedFull = false;
+  const existingButton = document.getElementById('llm-load-more');
+  if(existingButton) {
+    existingButton.remove();
+  }
+}
+let count = 0;
+
 // Watch the DOM for changes
 const observer = new MutationObserver(() => {
+  if (location.href !== currentURL) {
+    currentURL = location.href;
+    resetState();
+  }
+  count++;
+  console.log("DOM changed, trimming messages", count);
   trimMessages();
 });
 
